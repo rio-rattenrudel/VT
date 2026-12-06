@@ -19,7 +19,6 @@
       <Icon Value="0"/>
     </General>
     <i18n>
-      <EnableI18N Value="True"/>
       <OutDir Value="lib\$(TargetCPU)-$(TargetOS)\languages"/>
       <ExcludedIdentifiers Count="78">
         <Item1 Value="tmainform.autoenvstd.caption"/>
