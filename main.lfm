@@ -1,7 +1,7 @@
 object MainForm: TMainForm
-  Left = 376
+  Left = 375
   Height = 455
-  Top = 168
+  Top = 190
   Width = 576
   Caption = 'Vortex Tracker II'
   ClientHeight = 455

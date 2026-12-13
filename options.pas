@@ -4,6 +4,8 @@ This is part of Vortex Tracker II project
 Author Sergey Bulba
 E-mail: svbulba@gmail.com
 Support page: http://ay.strangled.net/
+
+note: 2026 AYMID additions by rio rattenrudel
 }
 
 unit options;
@@ -19,7 +21,7 @@ uses
   WinVersion,
   {$ENDIF Windows}
   SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls,
-  ComCtrls, ExtCtrls, Buttons, Grids, digsound, AY, LCLProc, TypInfo;
+  ComCtrls, ExtCtrls, Buttons, Grids, digsound, AY, LCLProc, TypInfo, guitypes;
 
 type
   PVTFont = ^TVTFont;
@@ -53,6 +55,9 @@ type
     DecTrLines, DecNoise, EnvAsNote, RecalcEnv, BgAllowMIDI: boolean;
     SamAsNote, OrnAsNote, TracksHint, SamHint, OrnHint, SamOrnHLines: boolean;
     NotWarnUndo, LMBToDraw: boolean;
+    UseAYMIDHardware, UseAYMIDConsole: boolean;
+    AymidColorTag: integer;
+    lastNumberOfBuffers,lastSampleRate,lastBufLen_ms: integer;
     Lang: string;
     {$IFDEF Windows}
     Priority: dword;
@@ -69,6 +74,8 @@ type
     Bevel3: TBevel;
     Bevel4: TBevel;
     BSetDefaults: TButton;
+    CBAymidConsole: TCheckBox;
+    CBAymidProtocol: TCheckBox;
     CBcaBCA: TCheckBox;
     CBcaCAB: TCheckBox;
     CBcaBAC: TCheckBox;
@@ -77,6 +84,7 @@ type
     CBDecTrLines: TCheckBox;
     CBDecNoise: TCheckBox;
     CBEnvAsNote: TCheckBox;
+    cbMODevice: TComboBox;
     CBTracksHint: TCheckBox;
     CBSamAsNote: TCheckBox;
     CBRecalcEnv: TCheckBox;
@@ -93,11 +101,14 @@ type
     CBOrnHint: TCheckBox;
     EdNoteTbl: TEdit;
     EdAutStpVal: TEdit;
+    ESROther: TEdit;
+    GBAymid: TGroupBox;
     GBDesign: TGroupBox;
     GBInitParams: TGroupBox;
     ChanSel: TGroupBox;
     GBLang: TGroupBox;
     Label1: TLabel;
+    Label2: TLabel;
     LbNoteTbl: TLabel;
     LbAutStpVal: TLabel;
     LbTestsFont: TLabel;
@@ -119,6 +130,7 @@ type
     RBcaCAB: TRadioButton;
     RBcaCBA: TRadioButton;
     RBcaMono: TRadioButton;
+    SBSRAYby8: TSpeedButton;
     ShGlobalBgEmpty: TShape;
     ShGlobalWorkspace: TShape;
     ShOrnamentsBgBeyondHl: TShape;
@@ -153,6 +165,10 @@ type
     ButCancel: TButton;
     EdNumLines: TEdit;
     KeysTab: TTabSheet;
+    AymidColorButton1: TSpeedButton;
+    AymidColorButton0: TSpeedButton;
+    AymidColorButton2: TSpeedButton;
+    AymidColorButton3: TSpeedButton;
     UDNumLines: TUpDown;
     LbNumLines: TLabel;
     FontDialog1: TFontDialog;
@@ -190,10 +206,13 @@ type
     UDNoteTbl: TUpDown;
     UDAutStpVal: TUpDown;
     procedure BDefineShorcutClick(Sender: TObject);
+    procedure CBAymidConsoleChange(Sender: TObject);
+    procedure CBAymidProtocolChange(Sender: TObject);
     procedure CBBgAllowMIDIChange(Sender: TObject);
     procedure CBcaChange(Sender: TObject);
     procedure CBLangEditingDone(Sender: TObject);
     procedure CBLMBtoDrawChange(Sender: TObject);
+    procedure cbMODeviceChange(Sender: TObject);
     procedure CBOrnAsNoteChange(Sender: TObject);
     procedure CBOrnHintChange(Sender: TObject);
     procedure CBSamAsNoteChange(Sender: TObject);
@@ -226,6 +245,8 @@ type
     procedure LbTracksFontMouseUp(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: integer);
     procedure LoadLanguages;
+    procedure SBSRAYby8Click(Sender: TObject);
+    procedure AymidColorButtonsClick(Sender: TObject);
     procedure UpdateLang;
     function Get_Language: string;
     procedure IntSelClick(Sender: TObject);
@@ -349,6 +370,8 @@ type
       NewValue: smallint; Direction: TUpDownDirection);
     procedure UDNumLinesChangingEx(Sender: TObject; var AllowChange: boolean;
       NewValue: smallint; Direction: TUpDownDirection);
+
+    procedure SetSRs;
   private
     { Private declarations }
   public
@@ -368,7 +391,7 @@ implementation
 
 uses
   Main, digsoundcode, digsoundbuf, trfuncs, keys, catchshortcut, nkeypeeker,
-  Languages, LCLTranslator, LResources;
+  Languages, LCLTranslator, LResources{$IFDEF Windows}, AYMID, AYMIDconsole{$ENDIF Windows};
 
   {$R *.lfm}
 
@@ -758,6 +781,59 @@ begin
   CatchShortcutOrNoteKey;
 end;
 
+procedure TOptionsDlg.CBAymidProtocolChange(Sender: TObject);
+begin
+  if IsPlaying then exit;
+
+  VTOptions.UseAYMIDHardware := CBAymidProtocol.Checked;
+  if VTOptions.UseAYMIDHardware then begin
+
+    // prevalues
+    VTOptions.lastBufLen_ms := BufLen_ms;
+    VTOptions.lastNumberOfBuffers := NumberOfBuffers;
+    VTOptions.lastSampleRate := VTOptions.SampleRate;
+
+    if NumberOfBuffers < 3 then
+      NumberOfBuffers := 3;
+
+    SetBuffers(20, NumberOfBuffers);
+
+    Set_Sample_Rate(round(VTOptions.AY_Freq / 8 / 16));
+    SetSRs;
+
+    // disable
+    SR.Enabled := False;
+    TBBufLen.Enabled := False;
+  end else begin
+    // restore
+    SetBuffers(VTOptions.lastBufLen_ms, VTOptions.lastNumberOfBuffers);
+    Set_Sample_Rate(VTOptions.lastSampleRate);
+    SetSRs;
+
+    SR.Enabled := True;
+    TBBufLen.Enabled := True;
+  end;
+
+  LBNum.Caption := IntToStr(NumberOfBuffers);
+  LbBufLn.Caption := IntToStr(BufLen_ms) + ' ' + Mes_ms;
+  LbTotLn.Caption := IntToStr(BufLen_ms * NumberOfBuffers) + ' ' + Mes_ms;
+  LBChg.Caption := LbTotLn.Caption;
+
+  TBBufNum.Position := NumberOfBuffers;
+  TBBufLen.Position := BufLen_ms;
+
+  MainForm.HandleSysVolume();
+  PlaybackBufferMaker.SetSynthesizer;
+end;
+
+procedure TOptionsDlg.CBAymidConsoleChange(Sender: TObject);
+begin
+  if IsPlaying then exit;
+
+  VTOptions.UseAYMIDConsole := CBAymidConsole.Checked;
+  if VTOptions.UseAYMIDConsole then OpenConsole else CloseConsole;
+end;
+
 procedure TOptionsDlg.CBBgAllowMIDIChange(Sender: TObject);
 begin
   VTOptions.BgAllowMIDI := CBBgAllowMIDI.Checked;
@@ -822,6 +898,13 @@ end;
 procedure TOptionsDlg.CBLMBtoDrawChange(Sender: TObject);
 begin
   VTOptions.LMBToDraw := CBLMBtoDraw.Checked;
+end;
+
+procedure TOptionsDlg.cbMODeviceChange(Sender: TObject);
+begin
+  {$IFDEF Windows}
+  AYMIDDevice := cbMODevice.ItemIndex - 1;
+  {$ENDIF Windows}
 end;
 
 procedure TOptionsDlg.CBOrnAsNoteChange(Sender: TObject);
@@ -893,6 +976,9 @@ begin
   UDAutStpVal.Max := MaxPatLen;
   UDAutStpVal.Min := -MaxPatLen;
   LoadLanguages;
+  {$IFDEF Windows}
+  AYMIDEnumDevices(cbMODevice);
+  {$ENDIF Windows}
 end;
 
 procedure TOptionsDlg.LbOrnamentsFontMouseUp(Sender: TObject;
@@ -985,6 +1071,20 @@ begin
     i := FindNext(SearchRec);
    end;
   FindClose(SearchRec);
+end;
+
+procedure TOptionsDlg.SBSRAYby8Click(Sender: TObject);
+begin
+  Set_Sample_Rate(round(VTOptions.AY_Freq / 8));
+  SetSRs;
+end;
+
+procedure TOptionsDlg.AymidColorButtonsClick(Sender: TObject);
+begin
+  (Sender as TSpeedButton).Down := True;
+
+  VTOptions.AymidColorTag := (Sender as TSpeedButton).Tag;
+  SetDataColorByTag(VTOptions.AymidColorTag);
 end;
 
 procedure TOptionsDlg.IntSelClick(Sender: TObject);
@@ -1530,6 +1630,7 @@ begin
     3: Set_Sample_Rate(48000);
     4: Set_Sample_Rate(96000);
     5: Set_Sample_Rate(192000);
+    6: if ESROther.Text <> '' then Set_Sample_Rate(StrToInt(ESROther.Text));
    end;
   LbFIRk.Caption := FiltInfo;
 end;
@@ -1556,6 +1657,7 @@ begin
   LbNotice.Visible := True;
   LBChg.Visible := True;
   SelDev.Enabled := False;
+  GBAymid.Enabled := False;
 end;
 
 procedure TOptionsDlg.PlayStops;
@@ -1600,7 +1702,12 @@ begin
       Exit;
    end;
   if f <> VTOptions.AY_Freq then
+   begin
     Set_Chip_Frq(f);
+
+    if VTOptions.UseAYMIDHardware then
+      ESROther.Text := IntToStr(VTOptions.SampleRate);
+   end;
   LbFIRk.Caption := FiltInfo;
 end;
 
@@ -1747,6 +1854,23 @@ begin
   AllowChange := NewValue in [3..DefPatLen];
   if AllowChange then
     VTOptions.TracksNOfLines := NewValue;
+end;
+
+procedure TOptionsDlg.SetSRs;
+begin
+  case VTOptions.SampleRate of
+    192000:  SR.ItemIndex := 5;
+    96000:   SR.ItemIndex := 4;
+    48000:   SR.ItemIndex := 3;
+    44100:   SR.ItemIndex := 2;
+    22050:   SR.ItemIndex := 1;
+    11025:   SR.ItemIndex := 0;
+    else
+     begin
+      ESROther.Text := IntToStr(VTOptions.SampleRate);
+      SR.ItemIndex := 6;
+     end;
+  end;
 end;
 
 end.

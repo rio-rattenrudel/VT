@@ -4,6 +4,8 @@ This is part of Vortex Tracker II project
 Author Sergey Bulba
 E-mail: svbulba@gmail.com
 Support page: http://ay.strangled.net/
+
+note: 2026 AYMID additions by rio rattenrudel
 }
 
 //note if will port to Linux: in Ay_Emul v3.1 fixed some errors in Linux part of digsound.pas
@@ -40,6 +42,8 @@ type
     );
 
 function digsound_geterrortext(ErrorNumber: integer): string;
+function digsound_getvolume(Device: integer): DWORD;
+procedure digsound_setvolume(Device: integer; Value: DWORD);
 procedure digsound_getdevices(devices: TStrings);
 function digsound_open(Device, Channels, SampleRate, Bits, NumberOfBuffers,
   OneBufferLength_ms: integer; BufferDoneEvent: boolean): integer;
@@ -147,6 +151,17 @@ begin
     Result := digsound_errors[ErrorNumber]
   else
     Result := 'Unknown error';
+end;
+
+function digsound_getvolume(Device: integer): DWORD;
+begin
+  //if Device >= Length(device_list) then Exit;
+  WaveOutGetVolume(Device - 1, @Result);
+end;
+
+procedure digsound_setvolume(Device: integer; Value: DWORD);
+begin
+  WaveOutSetVolume(Device - 1, Value);
 end;
 
 procedure digsound_getdevices(devices: TStrings);

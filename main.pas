@@ -4,6 +4,8 @@ This is part of Vortex Tracker II project
 Author Sergey Bulba
 E-mail: svbulba@gmail.com
 Support page: http://ay.strangled.net/
+
+note: 2026 AYMID additions by rio rattenrudel
 }
 
 unit Main;
@@ -20,7 +22,7 @@ uses
   SysUtils, Classes, Graphics, Forms, Controls, Menus,
   StdCtrls, Dialogs, Buttons, Messages, ExtCtrls, ComCtrls,
   ActnList, ImgList, AY, digsoundcode, digsound, trfuncs, Grids, ChildWin,
-  Config, Languages, keys, TypInfo, Types, midikbd;
+  Config, Languages, keys, TypInfo, Types, midikbd, AYMID, AYMIDconsole;
 
 const
   UM_FINALIZEDS = WM_USER + 2;
@@ -603,6 +605,8 @@ type
 
     //open FN (without path) or show error message
     procedure TryOpenDocument(FN: string);
+
+    procedure HandleSysVolume();
   end;
 
 function SwapW(a: word): word; inline;
@@ -2225,6 +2229,8 @@ procedure TMainForm.FormClose(Sender: TObject; var CloseAction: TCloseAction);
 var
   i: integer;
 begin
+  if VTOptions.UseAYMIDHardware then
+    aymidthread_stop;
   digsoundthread_stop;
   SaveOptions;
   MidiInTimer.Enabled := False; //after SaveOptions to save correct state
@@ -2563,7 +2569,24 @@ begin
     else if SampleRate = 96000 then
       SR.ItemIndex := 4
     else if SampleRate = 192000 then
-      SR.ItemIndex := 5;
+      SR.ItemIndex := 5
+    else begin
+      SR.ItemIndex := 6;
+      ESROther.Text := IntToStr(SampleRate);
+    end;
+    CBAymidProtocol.Checked := UseAYMIDHardware;
+    CBAymidConsole.Checked := UseAYMIDConsole;
+
+    {$IFDEF Windows}
+    cbMODevice.ItemIndex := integer(AYMIDDevice) + 1;
+    {$ENDIF Windows}
+
+    case AymidColorTag of
+      0: AymidColorButton0.Down := True;
+      1: AymidColorButton1.Down := True;
+      2: AymidColorButton2.Down := True;
+      3: AymidColorButton3.Down := True;
+    end;
     BR.ItemIndex := Ord(SampleBit = 16);
     NCh.ItemIndex := Ord(NumberOfChannels = 2);
     Resamp.ItemIndex := Ord(FilterWant);
@@ -2842,6 +2865,8 @@ begin
     Exit;
   if IsPlaying then
    begin
+    if VTOptions.UseAYMIDHardware then
+      aymidthread_stop;
     digsoundthread_stop;
     RestoreControls;
    end;
@@ -2860,6 +2885,11 @@ begin
     RestoreControls;
     Exit;
    end;
+  if VTOptions.UseAYMIDHardware then
+   begin
+    if VTOptions.UseAYMIDConsole then OutputLogo;
+    aymidthread_start;
+   end;
   VisTimer.Enabled := True;
 end;
 
@@ -2873,6 +2903,8 @@ begin
     Exit;
   if IsPlaying then
    begin
+    if VTOptions.UseAYMIDHardware then
+      aymidthread_stop;
     digsoundthread_stop;
     RestoreControls;
    end;
@@ -2884,6 +2916,11 @@ begin
    begin
     RestoreControls;
     Exit;
+   end;
+  if VTOptions.UseAYMIDHardware then
+   begin
+    if VTOptions.UseAYMIDConsole then OutputLogo;
+    aymidthread_start;
    end;
   VisTimer.Enabled := True;
 end;
@@ -2897,6 +2934,8 @@ begin
     Exit;
   if IsPlaying then
    begin
+    if VTOptions.UseAYMIDHardware then
+      aymidthread_stop;
     digsoundthread_stop;
     RestoreControls;
    end;
@@ -2919,6 +2958,11 @@ begin
     RestoreControls;
     Exit;
    end;
+  if VTOptions.UseAYMIDHardware then
+   begin
+    if VTOptions.UseAYMIDConsole then OutputLogo;
+    aymidthread_start;
+   end;
   VisTimer.Enabled := True;
 end;
 
@@ -2931,6 +2975,8 @@ begin
     Exit;
   if IsPlaying then
    begin
+    if VTOptions.UseAYMIDHardware then
+      aymidthread_stop;
     digsoundthread_stop;
     RestoreControls;
    end;
@@ -2941,6 +2987,8 @@ end;
 procedure TMainForm.StopPlaying;
 begin
   VisTimer.Enabled := False;
+  if VTOptions.UseAYMIDHardware then
+    aymidthread_stop;
   digsoundthread_stop;
   RestoreControls;
 end;
@@ -3428,6 +3476,9 @@ procedure CatchAndResetPlaying;
 begin
   digsoundloop_catch;
   ResetPlaying;
+
+  if VTOptions.UseAYMIDHardware then
+    aymidthread_stop;
 end;
 
 procedure TMainForm.SetIntFreqEx(f: integer);
@@ -3552,6 +3603,13 @@ begin
       if s <> '' then
         SaveStr('MidiKbdName', s);
       SaveDW('MidiKbdVol', Ord(ToggleMidiVol.Checked));
+      {$IFDEF Windows}
+      SaveDW('AYMIDDevice', AYMIDDevice);
+      SaveStr('AYMIDDeviceName', GetAYMIDDeviceName(AYMIDDevice));
+      SaveDW('UseAYMIDHardware', Ord(UseAYMIDHardware));
+      SaveDW('UseAYMIDConsole', Ord(UseAYMIDConsole));
+      {$ENDIF Windows}
+      SaveDW('AymidColorTag', AymidColorTag);
       SaveStr('ModulesFolder', OpenDialogVTM.InitialDir);
       SaveStr('PatternsFolder', PatternsFolder);
       SaveStr('SamplesFolder', SamplesFolder);
@@ -3702,6 +3760,18 @@ begin
     ShowMessage(Mes_CantOpen + ' ' + FN);
 end;
 
+procedure TMainForm.HandleSysVolume();
+{$ifdef Windows}
+var
+  v: DWORD;
+begin
+  if VTOptions.UseAYMIDHardware then v := 0
+  else v := $FFFFFFFF;
+
+  digsound_setvolume(digsoundDevice, v);
+{$endif}
+end;
+
 procedure TMainForm.LoadOptions;
 
   function GetDW(const Nm: string; out Vl: integer): boolean;
@@ -3844,6 +3914,22 @@ begin
         MidiIn_DevName(s);
       if GetDW('MidiKbdVol', v) then
         ToggleMidiVol.Checked := v <> 0;
+      {$IFDEF Windows}
+      if not GetStr('AYMIDDeviceName', s) then s := '';
+      if GetDW('AYMIDDevice', v) then SetAYMIDDevice(v, s);
+      if GetDW('UseAYMIDHardware', v) then
+        UseAYMIDHardware := v <> 0;
+      if GetDW('UseAYMIDConsole', v) then begin
+        UseAYMIDConsole := v <> 0;
+        if UseAYMIDConsole then OpenConsole;
+      end;
+      {$ENDIF Windows}
+      if GetDW('AymidColorTag', v) then begin
+        if v <> AymidColorTag then begin
+          SetDataColorByTag(v);
+          AymidColorTag := v;
+        end;
+      end;
       if GetStr('ModulesFolder', s) then
         OpenDialogVTM.InitialDir := s;
       if GetStr('PatternsFolder', s) then
