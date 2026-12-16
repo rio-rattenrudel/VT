@@ -7195,12 +7195,12 @@ begin
     if IsPlaying then
       digsoundloop_release(True);
    end;
-  if not IsPlaying then begin
+  if not IsPlaying then
     digsoundthread_start2(False); //silent (without error message showing)
-    if VTOptions.UseAYMIDHardware then begin
-      if VTOptions.UseAYMIDConsole then OutputLogo(false, false, true);
-      aymidthread_start;
-    end;
+
+  if VTOptions.UseAYMIDHardware then begin
+    if VTOptions.UseAYMIDConsole then OutputLogo(false, false, true);
+    aymidthread_start;
   end;
 end;
 
