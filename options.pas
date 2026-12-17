@@ -1669,6 +1669,7 @@ begin
   LbNotice.Visible := False;
   LBChg.Visible := False;
   SelDev.Enabled := True;
+  GBAymid.Enabled := True;
 end;
 
 procedure TOptionsDlg.ResampClick(Sender: TObject);
