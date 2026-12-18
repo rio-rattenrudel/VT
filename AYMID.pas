@@ -29,6 +29,7 @@ var
   regs: array [0..15] of BYTE = ($FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, 0, 0);
 
   running: Boolean = false;
+  reqStop: Boolean = False;
 
 procedure AYMIDEnumDevices(cb:TComboBox);
 function GetAYMIDDeviceName(MD: integer): string;
@@ -36,6 +37,9 @@ procedure SetAYMIDDevice(MD: integer; NM: string);
 procedure aymidthread_start;
 procedure aymidthread_stop;
 function aymidthread_active:boolean;
+
+// commands
+procedure aymidthread_sendstop;
 
 var
   AYMIDDevice:longword = MIDI_MAPPER;
@@ -271,6 +275,13 @@ begin
   // main loop
   repeat
 
+    if reqStop then begin
+      reqStop := False;
+      Sendstop;
+      PlaybackBufferMaker.IntFlag := False;
+      continue;
+    end;
+
     // goto sleep, reduce cpu load
     if keepAwakeCC = 0 then Sleep(1);
 
@@ -333,12 +344,21 @@ end;
 
 procedure aymidthread_start;
 begin
-  if aymidthread_active then exit;
+  if aymidthread_active then begin
+    reqStop := False;
+    exit;
+  end;
 
   running := false;
 
   aymid_thread := TThread1.Create(False);
   aymid_thread.Priority := tpTimeCritical; // let's make it time critical, midi isn't a heavy job
+end;
+
+procedure aymidthread_sendstop;
+begin
+  if aymidthread_active then
+    reqStop := True;
 end;
 
 var

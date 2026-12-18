@@ -3478,7 +3478,7 @@ begin
   ResetPlaying;
 
   if VTOptions.UseAYMIDHardware then
-    aymidthread_stop;
+    aymidthread_sendstop;
 end;
 
 procedure TMainForm.SetIntFreqEx(f: integer);
