@@ -519,6 +519,7 @@ type
     //Line >= 0 - usual pattern line index
     //Line < 0 - fake pattern for test line inverted line index
     procedure RestartPlayingLine(Line: integer);
+    procedure TriggerRecordedLine(Line, Chan: integer);
 
     procedure RestartPlayingPatternLine(Enter: boolean);
     procedure UDPatChangingEx(Sender: TObject; var AllowChange: boolean;
@@ -3180,6 +3181,12 @@ procedure TChildForm.TracksKeyDown(Sender: TObject; var Key: word; Shift: TShift
        begin
         c := MainForm.ChanAlloc[(Tracks.CursorX - 8) div 14];
         ChangeNote(PatNum, i, c, Note);
+
+        // In Live Record mode, automatically set the sample (SamNum) selected in the Samples tab when playing actual notes
+        if (Note >= 0) and (SamNum > 0) and IsPlaying and (IsPlaybackWindow >= 0) and
+          (PlayMode in [PMPlayModule, PMPlayPattern]) and MainForm.Record1.Checked then
+          ChangeTracks(PatNum, i, c, MainForm.ChanAlloc[c] * 14 + 12, SamNum, False, False);
+
         if (Volu <> 0) and MainForm.TBMidiV.Down then //use volume from midi
           if not (SBAutoPars.Down and SBAutoVol.Down) then
             //if is volume in autoparameters don't change
@@ -3188,11 +3195,21 @@ procedure TChildForm.TracksKeyDown(Sender: TObject; var Key: word; Shift: TShift
         DoAutoEnv(PatNum, i, c);
        end;
       GroupLastChanges(ChangesStart);
-      if DoStep(i, True) then
-        ShowStat;
-      Tracks.ResetSelection;
-      Tracks.Invalidate;
-      RestartPlayingLine(i);
+      if not (IsPlaying and (IsPlaybackWindow >= 0) and 
+        (PlayMode in [PMPlayModule, PMPlayPattern])) then
+       begin
+        if DoStep(i, True) then
+          ShowStat;
+        Tracks.ResetSelection;
+        Tracks.Invalidate;
+        RestartPlayingLine(i);
+       end
+      else
+       begin
+        Tracks.ResetSelection;
+        Tracks.Invalidate;
+        TriggerRecordedLine(i, c);
+       end;
      end;
   end;
 
@@ -3258,11 +3275,21 @@ procedure TChildForm.TracksKeyDown(Sender: TObject; var Key: word; Shift: TShift
       DoAutoEnv(PatNum, i, c);
       GroupLastChanges(ChangesStart);
      end;
-    if DoStep(i, True) then
-      ShowStat;
-    Tracks.ResetSelection;
-    Tracks.Invalidate;
-    RestartPlayingLine(i);
+    if not (IsPlaying and (IsPlaybackWindow >= 0) and 
+      (PlayMode in [PMPlayModule, PMPlayPattern])) then
+     begin
+      if DoStep(i, True) then
+        ShowStat;
+      Tracks.ResetSelection;
+      Tracks.Invalidate;
+      RestartPlayingLine(i);
+     end
+    else
+     begin
+      Tracks.ResetSelection;
+      Tracks.Invalidate;
+      TriggerRecordedLine(i, c);
+     end;
   end;
 
   procedure DoCursorDown;
@@ -3843,7 +3870,8 @@ var
   i: integer;
   Act: TShortcutActions;
 begin
-  if IsPlaying and (PlaybackWindow[0] = Self) and (PlayMode <> PMPlayLine) then
+  if IsPlaying and (PlaybackWindow[0] = Self) and (PlayMode <> PMPlayLine) and
+  not MainForm.Record1.Checked then
     Exit;
 
   if Tracks.KeyPressed <> Key then //skip keyboard's auto repeat
@@ -7049,8 +7077,8 @@ begin
   //if user tries play legato, stop playing only if same key is up
   if Tracks.KeyPressed = Key then
    begin
-    if IsPlaying and (PlayMode in [PMPlayLine, PMPlayPattern]) and
-      (PlaybackWindow[0] = Self) then
+    if IsPlaying and (PlaybackWindow[0] = Self) and
+      ((PlayMode = PMPlayLine) or ((PlayMode = PMPlayPattern) and not MainForm.Record1.Checked)) then
      begin
       MainForm.VisTimer.Enabled := False;
       CatchAndResetPlaying;
@@ -7194,6 +7222,86 @@ begin
   if not IsPlaying then
     digsoundthread_start2(False); //silent (without error message showing)
 end;
+
+procedure TChildForm.TriggerRecordedLine(Line, Chan: integer);
+var
+  idx: integer;
+begin
+  idx := IsPlayingWindow;
+  if (idx < 0) or not (PlayMode in [PMPlayModule, PMPlayPattern]) then
+    Exit;
+
+  digsoundloop_catch;
+   try
+    with PlaybackBufferMaker.Players[idx]^,
+         VTMP^.Patterns[PatNum]^.Items[Line].Channel[Chan] do
+     begin
+      if Note = NT_RELEASE then
+       begin
+        Chans[Chan].SoundEnabled := False;
+        Chans[Chan].Current_Envelope_Sliding := 0;
+        Chans[Chan].Ton_Slide_Count := 0;
+        Chans[Chan].SamplePosition := 0;
+        Chans[Chan].OrnamentPosition := 0;
+        Chans[Chan].Current_Noise_Sliding := 0;
+        Chans[Chan].Current_Amplitude_Sliding := 0;
+        Chans[Chan].Current_OnOff := 0;
+        Chans[Chan].Current_Ton_Sliding := 0;
+        Chans[Chan].Ton_Accumulator := 0;
+       end
+      else if Note <> NT_NO then
+       begin
+        Chans[Chan].SoundEnabled := True;
+        Chans[Chan].Note := Note;
+        Chans[Chan].Current_Envelope_Sliding := 0;
+        Chans[Chan].Ton_Slide_Count := 0;
+        Chans[Chan].SamplePosition := 0;
+        Chans[Chan].OrnamentPosition := 0;
+        Chans[Chan].Current_Noise_Sliding := 0;
+        Chans[Chan].Current_Amplitude_Sliding := 0;
+        Chans[Chan].Current_OnOff := 0;
+        Chans[Chan].Current_Ton_Sliding := 0;
+        Chans[Chan].Ton_Accumulator := 0;
+       end;
+
+      if (Note <> NT_NO) and (Sample <> 0) then
+        Chans[Chan].Sample := Sample;
+
+      if not (Envelope in [0, 15]) then
+       begin
+        Chans[Chan].EnvelopeEnabled := Envelope;
+        if VTMP^.Patterns[PatNum]^.Items[Line].Envelope <> 0 then
+          EnvP_Base := VTMP^.Patterns[PatNum]^.Items[Line].Envelope;
+        SoundChip.SetEnvelopeRegister(Envelope);
+        Chans[Chan].Ornament := Ornament;
+        Chans[Chan].OrnamentPosition := 0;
+        Cur_Env_Slide := 0;
+        Cur_Env_Delay := 0;
+       end
+      else if Envelope = 15 then
+       begin
+        Chans[Chan].EnvelopeEnabled := 0;
+        Chans[Chan].Ornament := Ornament;
+        Chans[Chan].OrnamentPosition := 0;
+       end
+      else if Ornament <> 0 then
+       begin
+        Chans[Chan].Ornament := Ornament;
+        Chans[Chan].OrnamentPosition := 0;
+       end;
+
+      if Volume > 0 then
+        Chans[Chan].Volume := Volume;
+
+      // Register sofort berechnen
+      Pattern_PlayLineOnly(True);
+     end;
+   finally
+    digsoundloop_release(True);
+   end;
+end;
+
+
 
 procedure TChildForm.RestartPlayingPatternLine(Enter: boolean);
 begin
@@ -8526,8 +8634,9 @@ procedure TChildForm.PlayStarts;
 begin
   EdPat.Enabled := False;
   UDPat.Enabled := False;
-  Tracks.Enabled := False;
-  Tracks.Hint := '';
+  Tracks.Enabled := MainForm.Record1.Checked;
+  if not Tracks.Enabled then
+    Tracks.Hint := '';
   SBTS.Enabled := False;
 end;
 
@@ -11841,8 +11950,8 @@ end;
 //OnExit not fires in many cases
 procedure TTracks.WMKillFocus(var Message: TLMKillFocus);
 begin
-  if (PlayMode in [PMPlayLine, PMPlayPattern]) and IsPlaying and
-    (PlaybackWindow[0] = ParWind) then
+  if IsPlaying and (PlaybackWindow[0] = ParWind) and
+    ((PlayMode = PMPlayLine) or ((PlayMode = PMPlayPattern) and not MainForm.Record1.Checked)) then
    begin
     MainForm.VisTimer.Enabled := False;
     CatchAndResetPlaying;
