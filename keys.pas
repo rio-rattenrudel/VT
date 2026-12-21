@@ -50,7 +50,7 @@ type
     //Editor action
     SCA_EditorAutoStep, SCA_EditorAutoEnv, SCA_EditorAutoEnvStd, SCA_EditorAutoPrms,
     //MIDI keyboard
-    SCA_MidiToggle, SCA_MidiVolume,
+    SCA_MidiToggle, SCA_MidiVolume, SCA_MidiRelease,
     //Octave choosing
     SCA_Octave1, SCA_Octave2, SCA_Octave3, SCA_Octave4,
     SCA_Octave5, SCA_Octave6, SCA_Octave7, SCA_Octave8,
@@ -204,7 +204,7 @@ const
     Mes_SCA_ChipType, Mes_SCA_ChipChans, Mes_SCA_VolumeUp, Mes_SCA_VolumeDown,
     Mes_SCA_EditorAutoStep, Mes_SCA_EditorAutoEnv, Mes_SCA_EditorAutoEnvStd,
     Mes_SCA_EditorAutoPrms,
-    Mes_SCA_MidiToggle, Mes_SCA_MidiVolume,
+    Mes_SCA_MidiToggle, Mes_SCA_MidiVolume, Mes_SCA_MidiRelease,
     Mes_SCA_Octave1, Mes_SCA_Octave2, Mes_SCA_Octave3, Mes_SCA_Octave4,
     Mes_SCA_Octave5, Mes_SCA_Octave6, Mes_SCA_Octave7, Mes_SCA_Octave8,
 
@@ -342,7 +342,8 @@ const
     VK_E or scCtrl or scAlt, //SCA_EditorAutoEnvStd
     VK_P or scCtrl, //SCA_EditorAutoPrms
     VK_M or scCtrl or scAlt, //SCA_MidiToggle
-    0, //SCA_MidiVolume,
+    0, //SCA_MidiVolume
+    0, //SCA_MidiRelease
 
     VK_1 or scAlt, //SCA_Octave1
     VK_2 or scAlt, //SCA_Octave2

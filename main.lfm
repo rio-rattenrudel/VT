@@ -336,7 +336,7 @@ object MainForm: TMainForm
       ShowCaption = False
     end
     object TBDivMidi: TToolButton
-      Left = 200
+      Left = 226
       Height = 8
       Top = 24
       ShowCaption = False
@@ -352,6 +352,12 @@ object MainForm: TMainForm
       Left = 174
       Top = 24
       Action = ToggleMidiVol
+    end
+    object TBMidiR: TToolButton
+      Left = 195
+      Top = 24
+      Action = ToggleMidiRel
+      Style = tbsCheck
     end
     object TBChip: TToolButton
       Left = 73
@@ -1171,6 +1177,12 @@ object MainForm: TMainForm
       Caption = 'V'
       Hint = 'MIDI NoteOn Volume|Push for setting volume according to pitch velocity'
       OnExecute = ToggleMidiVolExecute
+    end
+    object ToggleMidiRel: TAction
+      Category = 'Edit'
+      Caption = 'R'
+      Hint = 'MIDI NoteOff Release|Push for recording NoteOff signal as R--'
+      OnExecute = ToggleMidiRelExecute
     end
     object SwapChansLeft: TAction
       Category = 'Edit'

@@ -276,6 +276,7 @@ resourcestring
   Mes_SCA_EditorAutoPrms = 'Toggle auto parameters';
   Mes_SCA_MidiToggle = 'Switch/toggle MIDI keyboards';
   Mes_SCA_MidiVolume = 'Use MIDI NoteOn''s volume';
+  Mes_SCA_MidiRelease = 'Record MIDI NoteOff as R--';
   Mes_SCA_Octave1 = 'Select octave 1';
   Mes_SCA_Octave2 = 'Select octave 2';
   Mes_SCA_Octave3 = 'Select octave 3';
