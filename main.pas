@@ -15,7 +15,7 @@ interface
 uses
   LCLIntf, LCLType, lazutf8, LMessages, LCLProc, LCLTranslator,
   {$IFDEF Windows}
-  Windows,
+  Windows, MMSystem,
   {$ENDIF Windows}
   SysUtils, Classes, Graphics, Forms, Controls, Menus,
   StdCtrls, Dialogs, Buttons, Messages, ExtCtrls, ComCtrls,
@@ -2376,6 +2376,15 @@ begin
 
   //need to translate clicks to frames SetFocus
   Application.AddOnUserInputHandler(@MouseHook);
+
+  {$IFDEF Windows}
+  if OptionsInit(False) then
+   begin
+    if OptionsRead('UseAYMIDHardware', Path) and (Path = '1') then
+      waveOutSetVolume(UINT(digsoundDevice - 1), $FFFFFFFF);
+    OptionsDone;
+   end;
+  {$ENDIF Windows}
 end;
 
 procedure TMainForm.RedrawPlWindow(PW: TChildForm; ps, pat, line: integer);
