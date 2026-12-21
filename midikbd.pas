@@ -51,6 +51,7 @@ implementation
 
 var
   hMidiDevice: HMIDIIN = 0;
+  iMidiDevice: integer = -1;
   nMidiDevice: string = '';
   wMidiDevice: THandle;
   mMidiDevice: integer;
@@ -132,6 +133,7 @@ begin
    end;
 
   hMidiDevice := hMidDev;
+  iMidiDevice := Dev;
   nMidiDevice := MidiIn_DevName(Dev);
   Result := True;
 end;
@@ -143,12 +145,13 @@ begin
     midiInStop(hMidiDevice);
     midiInClose(hMidiDevice);
     hMidiDevice := 0;
+    iMidiDevice := -1;
    end;
 end;
 
 function MidiIn_Ensure: boolean;
 var
-  Dev, TheDev: longword;
+  Dev: longword;
   Nam: string;
 begin
   if hMidiDevice = 0 then
@@ -169,8 +172,7 @@ begin
       if Nam = nMidiDevice then
        begin
         //found device with same name
-        if (midiInGetID(hMidiDevice, @TheDev) = MMSYSERR_NOERROR) and
-          (Dev = TheDev) then //totally same device
+        if integer(Dev) = iMidiDevice then //totally same device
          begin
           //seems no way to ensure running after quick midi keyboard reconnection:
           //midiInStop and midiInStart both ignored
@@ -185,11 +187,9 @@ begin
 end;
 
 function MidiIn_DevNum: integer;
-var
-  TheDev: longword;
 begin
-  if (hMidiDevice <> 0) and (midiInGetID(hMidiDevice, @TheDev) = MMSYSERR_NOERROR) then
-    Result := TheDev
+  if hMidiDevice <> 0 then
+    Result := iMidiDevice
   else
     Result := -1;
 end;

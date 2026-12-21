@@ -245,6 +245,7 @@ resourcestring
   Mes_SCA_PlayToggleLoop = 'Menu Play->Toggle looping';
   Mes_SCA_PlayToggleLoopAll = 'Menu Play->Toggle looping all';
   Mes_SCA_PlayToggleSamples = 'Menu Play->Toggle samples';
+  Mes_SCA_PlayToggleRecord = 'Menu Play->Toggle live recording';
   Mes_SCA_EditUndo = 'Menu Edit->Undo';
   Mes_SCA_EditRedo = 'Menu Edit->Redo';
   Mes_SCA_EditCut = 'Menu Edit->Cut';
@@ -275,6 +276,7 @@ resourcestring
   Mes_SCA_EditorAutoPrms = 'Toggle auto parameters';
   Mes_SCA_MidiToggle = 'Switch/toggle MIDI keyboards';
   Mes_SCA_MidiVolume = 'Use MIDI NoteOn''s volume';
+  Mes_SCA_MidiRelease = 'Record MIDI NoteOff as R--';
   Mes_SCA_Octave1 = 'Select octave 1';
   Mes_SCA_Octave2 = 'Select octave 2';
   Mes_SCA_Octave3 = 'Select octave 3';
@@ -367,6 +369,7 @@ resourcestring
   Mes_SCA_PatternTrackDeleteLine = 'Delete track line';
   Mes_SCA_PatternClearLine = 'Clear pattern line';
   Mes_SCA_PatternTrackClearLine = 'Clear track line';
+  Mes_SCA_PatternTrackClearColumn = 'Clear track/channel column';
   Mes_SCA_PatternSelectionClear = 'Clear selection';
   Mes_SCA_PatternSelectAll = 'Select all';
   Mes_SCA_PatternSelectAll2 = 'Select all alternative';

@@ -34,7 +34,7 @@ type
     SCA_PlayStop, SCA_PlayPlay, SCA_PlayFromStart,
     SCA_PlayPattern, SCA_PlayPatternFromStart,
     SCA_PlayToggleLoop, SCA_PlayToggleLoopAll,
-    SCA_PlayToggleSamples,
+    SCA_PlayToggleSamples, SCA_PlayToggleRecord,
     //Edit menu actions
     SCA_EditUndo, SCA_EditRedo, SCA_EditCut, SCA_EditCopy, SCA_EditPaste,
     SCA_EditTracksManager, SCA_EditGlobalTransposition,
@@ -50,7 +50,7 @@ type
     //Editor action
     SCA_EditorAutoStep, SCA_EditorAutoEnv, SCA_EditorAutoEnvStd, SCA_EditorAutoPrms,
     //MIDI keyboard
-    SCA_MidiToggle, SCA_MidiVolume,
+    SCA_MidiToggle, SCA_MidiVolume, SCA_MidiRelease,
     //Octave choosing
     SCA_Octave1, SCA_Octave2, SCA_Octave3, SCA_Octave4,
     SCA_Octave5, SCA_Octave6, SCA_Octave7, SCA_Octave8,
@@ -116,7 +116,7 @@ type
     //Insert/delete/clear/select
     SCA_PatternInsertLine, SCA_PatternTrackInsertLine,
     SCA_PatternDeleteLine, SCA_PatternDeleteLine2, SCA_PatternTrackDeleteLine,
-    SCA_PatternClearLine, SCA_PatternTrackClearLine,
+    SCA_PatternClearLine, SCA_PatternTrackClearLine, SCA_PatternTrackClearColumn,
     SCA_PatternSelectionClear, SCA_PatternSelectAll, SCA_PatternSelectAll2,
     //Autostep backward
     SCA_PatternStepBack,
@@ -191,7 +191,7 @@ const
     Mes_SCA_PlayStop, Mes_SCA_PlayPlay, Mes_SCA_PlayFromStart,
     Mes_SCA_PlayPattern, Mes_SCA_PlayPatternFromStart,
     Mes_SCA_PlayToggleLoop, Mes_SCA_PlayToggleLoopAll,
-    Mes_SCA_PlayToggleSamples,
+    Mes_SCA_PlayToggleSamples, Mes_SCA_PlayToggleRecord,
     Mes_SCA_EditUndo, Mes_SCA_EditRedo, Mes_SCA_EditCut, Mes_SCA_EditCopy,
     Mes_SCA_EditPaste,
     Mes_SCA_EditTracksManager, Mes_SCA_EditGlobalTransposition,
@@ -204,7 +204,7 @@ const
     Mes_SCA_ChipType, Mes_SCA_ChipChans, Mes_SCA_VolumeUp, Mes_SCA_VolumeDown,
     Mes_SCA_EditorAutoStep, Mes_SCA_EditorAutoEnv, Mes_SCA_EditorAutoEnvStd,
     Mes_SCA_EditorAutoPrms,
-    Mes_SCA_MidiToggle, Mes_SCA_MidiVolume,
+    Mes_SCA_MidiToggle, Mes_SCA_MidiVolume, Mes_SCA_MidiRelease,
     Mes_SCA_Octave1, Mes_SCA_Octave2, Mes_SCA_Octave3, Mes_SCA_Octave4,
     Mes_SCA_Octave5, Mes_SCA_Octave6, Mes_SCA_Octave7, Mes_SCA_Octave8,
 
@@ -250,7 +250,7 @@ const
     Mes_SCA_PatternPack,
     Mes_SCA_PatternInsertLine, Mes_SCA_PatternTrackInsertLine,
     Mes_SCA_PatternDeleteLine, Mes_SCA_PatternDeleteLine2, Mes_SCA_PatternTrackDeleteLine,
-    Mes_SCA_PatternClearLine, Mes_SCA_PatternTrackClearLine,
+    Mes_SCA_PatternClearLine, Mes_SCA_PatternTrackClearLine, Mes_SCA_PatternTrackClearColumn,
     Mes_SCA_PatternSelectionClear, Mes_SCA_PatternSelectAll, Mes_SCA_PatternSelectAll2,
     Mes_SCA_PatternStepBack,
     Mes_SCA_PatternPlayTillUp,
@@ -311,6 +311,7 @@ const
     VK_L or scCtrl, //SCA_PlayToggleLoop
     VK_L or scCtrl or scAlt, //SCA_PlayToggleLoopAll
     VK_M or scCtrl, //SCA_PlayToggleSamples
+    VK_SPACE or scCtrl, //SCA_PlayToggleRecord
     VK_BACK or scAlt, //SCA_EditUndo
     VK_RETURN or scAlt, //SCA_EditRedo
     VK_X or scCtrl, //SCA_EditCut
@@ -341,7 +342,8 @@ const
     VK_E or scCtrl or scAlt, //SCA_EditorAutoEnvStd
     VK_P or scCtrl, //SCA_EditorAutoPrms
     VK_M or scCtrl or scAlt, //SCA_MidiToggle
-    0, //SCA_MidiVolume,
+    0, //SCA_MidiVolume
+    0, //SCA_MidiRelease
 
     VK_1 or scAlt, //SCA_Octave1
     VK_2 or scAlt, //SCA_Octave2
@@ -438,6 +440,7 @@ const
     VK_Y or scCtrl, //SCA_PatternDeleteLine2
     VK_BACK, //SCA_PatternTrackDeleteLine
     VK_DELETE or scCtrl, //SCA_PatternClearLine
+    VK_DELETE or scCtrl or scShift, //SCA_PatternTrackClearColumn
     0, //SCA_PatternTrackClearLine
     VK_DELETE, //SCA_PatternSelectionClear
     VK_A or scCtrl, //SCA_PatternSelectAll

@@ -251,6 +251,13 @@ object MainForm: TMainForm
       Action = PlayPat
       ShowCaption = False
     end
+    object TBRecord: TToolButton
+      Left = 495
+      Top = 2
+      Action = Record1
+      Caption = 'REC'
+      Style = tbsCheck
+    end
     object TBLoop: TToolButton
       Left = 495
       Top = 2
@@ -329,7 +336,7 @@ object MainForm: TMainForm
       ShowCaption = False
     end
     object TBDivMidi: TToolButton
-      Left = 200
+      Left = 226
       Height = 8
       Top = 24
       ShowCaption = False
@@ -345,6 +352,12 @@ object MainForm: TMainForm
       Left = 174
       Top = 24
       Action = ToggleMidiVol
+    end
+    object TBMidiR: TToolButton
+      Left = 195
+      Top = 24
+      Action = ToggleMidiRel
+      Style = tbsCheck
     end
     object TBChip: TToolButton
       Left = 73
@@ -487,6 +500,9 @@ object MainForm: TMainForm
       end
       object Playpatternfromstart1: TMenuItem
         Action = PlayPat
+      end
+      object Record2: TMenuItem
+        Action = Record1
       end
       object Togglelooping1: TMenuItem
         Action = ToggleLooping
@@ -789,6 +805,12 @@ object MainForm: TMainForm
       ShortCut = 27
       OnExecute = Stop1Execute
       OnUpdate = Stop1Update
+    end
+    object Record1: TAction
+      Category = 'Play'
+      Caption = 'Toggle live recording'
+      Hint = 'Record|Toggle live pattern recording during playback'
+      OnExecute = Record1Execute
     end
     object ToggleLooping: TAction
       Category = 'Play'
@@ -1155,6 +1177,12 @@ object MainForm: TMainForm
       Caption = 'V'
       Hint = 'MIDI NoteOn Volume|Push for setting volume according to pitch velocity'
       OnExecute = ToggleMidiVolExecute
+    end
+    object ToggleMidiRel: TAction
+      Category = 'Edit'
+      Caption = 'R'
+      Hint = 'MIDI NoteOff Release|Push for recording NoteOff signal as R--'
+      OnExecute = ToggleMidiRelExecute
     end
     object SwapChansLeft: TAction
       Category = 'Edit'

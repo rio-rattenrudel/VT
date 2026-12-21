@@ -160,6 +160,7 @@ type
     TransposeUp5: TAction;
     TransposeDown3: TAction;
     TransposeUp3: TAction;
+    ToggleMidiRel: TAction;
     ToggleMidiVol: TAction;
     ToggleMidiKbd: TAction;
     ConvToWAVMenu: TMenuItem;
@@ -170,6 +171,7 @@ type
     TBDivMidi: TToolButton;
     TBMidiKbd: TToolButton;
     TBMidiV: TToolButton;
+    TBMidiR: TToolButton;
     TBChip: TToolButton;
     TBChans: TToolButton;
     VolumeUp: TAction;
@@ -273,6 +275,9 @@ type
     AddPositions: TAction;
     DeletePositions: TAction;
     TBLoop: TToolButton;
+    TBRecord: TToolButton;
+    Record1: TAction;
+    Record2: TMenuItem;
     ToggleLooping: TAction;
     Togglelooping1: TMenuItem;
     N3: TMenuItem;
@@ -394,6 +399,7 @@ type
     procedure TransposeUp3Execute(Sender: TObject);
     procedure TBMidiKbdClick(Sender: TObject);
     procedure ToggleMidiVolExecute(Sender: TObject);
+    procedure ToggleMidiRelExecute(Sender: TObject);
     procedure TransposeUp5Execute(Sender: TObject);
     procedure UpdateToggleMidiKbdHint;
     procedure ToggleMidiKbdExecute(Sender: TObject);
@@ -462,6 +468,7 @@ type
     procedure CheckValidPositionsSelected(Sender: TObject);
     //action update for delete/change
     procedure DeletePositionsExecute(Sender: TObject);
+    procedure Record1Execute(Sender: TObject);
     procedure ToggleLoopingExecute(Sender: TObject);
     procedure AddFileName(FN: string);
     procedure OpenRecent(n: integer);
@@ -649,6 +656,7 @@ const
 
 var
   win_x, win_y, win_o: integer; //windows position and offset for cascade sorting
+  SessionLowLatencyActive: boolean = False;
 
 function SwapW(a: word): word; //inline
 begin
@@ -788,6 +796,11 @@ end;
 procedure TMainForm.ToggleMidiVolExecute(Sender: TObject);
 begin
   ToggleMidiVol.Checked := not ToggleMidiVol.Checked;
+end;
+
+procedure TMainForm.ToggleMidiRelExecute(Sender: TObject);
+begin
+  ToggleMidiRel.Checked := not ToggleMidiRel.Checked;
 end;
 
 procedure TMainForm.TBMidiKbdClick(Sender: TObject);
@@ -3067,6 +3080,80 @@ begin
     (ActiveChild.VTMP^.Positions.Length > ActiveChild.SGPositions.Col);
 end;
 
+procedure TMainForm.Record1Execute(Sender: TObject);
+var
+  SavedMode: TPlayModes;
+  SavedPos, SavedPat, SavedLine: integer;
+  CW: TChildForm;
+begin
+  Record1.Checked := not Record1.Checked;
+  LowLatencyPlayback := Record1.Checked;
+
+  if not digsoundthread_active then
+   begin
+    SetPlaybackBufferLength;
+    SessionLowLatencyActive := LowLatencyPlayback;
+   end
+  else if Record1.Checked and not SessionLowLatencyActive and
+    ((NumberOfBuffers * BufLen_ms) > 60) and
+    IsPlaying and (PlayMode in [PMPlayModule, PMPlayPattern]) and
+    (PlaybackWindow[0] <> nil) then
+   begin
+    // switch running playback session ONCE to low-latency buffers
+    SavedMode := PlayMode;
+    CW := PlaybackWindow[0];
+    SavedPos := CW.PositionNumber;
+    SavedPat := CW.PatNum;
+    SavedLine := CW.Tracks.ShownFrom;
+
+    VisTimer.Enabled := False;
+    digsoundthread_stop;
+    SetPlaybackBufferLength;
+    SessionLowLatencyActive := True;
+
+    PlayMode := SavedMode;
+    if SavedMode = PMPlayModule then
+     begin
+      CW.ShowPosition(SavedPos);
+      CW.ChangePattern(SavedPat, SavedLine);
+      CW.RerollToLine;
+     end
+    else
+     begin
+      with PlaybackBufferMaker.Players[0]^ do
+       begin
+        Module_SetDelay;
+        CurrentPosition := -1;
+        Module_SetPattern(SavedPat);
+       end;
+      PlaybackBufferMaker.InitForAllTypes;
+      if SavedLine > 0 then
+       begin
+        CW.ChangePattern(SavedPat, SavedLine);
+        CW.RerollToLine;
+       end;
+     end;
+
+    if digsoundthread_start2(True) then
+      VisTimer.Enabled := True
+    else
+      RestoreControls;
+   end;
+
+  if IsPlaying and (PlayMode <> PMPlayLine) then
+   begin
+    if PlaybackWindow[0] <> nil then
+     begin
+      PlaybackWindow[0].Tracks.Enabled := Record1.Checked;
+      if Record1.Checked and PlaybackWindow[0].Tracks.CanFocus then
+        PlaybackWindow[0].Tracks.SetFocus;
+     end;
+    if (Length(PlaybackBufferMaker.Players) > 1) and (PlaybackWindow[1] <> nil) then
+      PlaybackWindow[1].Tracks.Enabled := Record1.Checked;
+   end;
+  InvalidateChildTracks;
+end;
+
 procedure TMainForm.ToggleLoopingExecute(Sender: TObject);
 begin
   LoopAllowed := not LoopAllowed;
@@ -3362,6 +3449,9 @@ begin
     for i := 0 to NumberOfSoundChips - 1 do
       PlaybackWindow[i].VTMP^.NewPlayer(Players[i]);
    end;
+
+  if Record1.Checked and (ActiveChild <> nil) and ActiveChild.Tracks.CanFocus then
+    ActiveChild.Tracks.SetFocus;
 end;
 
 procedure TMainForm.RestoreControls;
@@ -3381,6 +3471,12 @@ begin
       SBTS.Enabled := True;
      end;
   FreePlayers;
+
+  if not digsoundthread_active then
+   begin
+    SetPlaybackBufferLength;
+    SessionLowLatencyActive := LowLatencyPlayback;
+   end;
 end;
 
 procedure TMainForm.SetChannelsAllocation(CA: integer);
@@ -3602,6 +3698,7 @@ begin
       s := MidiIn_DevName;
       if s <> '' then
         SaveStr('MidiKbdName', s);
+      SaveDW('MidiKbdRel', Ord(ToggleMidiRel.Checked));
       SaveDW('MidiKbdVol', Ord(ToggleMidiVol.Checked));
       {$IFDEF Windows}
       SaveDW('AYMIDDevice', AYMIDDevice);
@@ -3912,6 +4009,8 @@ begin
         MidiInTimer.Enabled := v <> 0;
       if GetStr('MidiKbdName', s) then
         MidiIn_DevName(s);
+      if GetDW('MidiKbdRel', v) then
+        ToggleMidiRel.Checked := v <> 0;
       if GetDW('MidiKbdVol', v) then
         ToggleMidiVol.Checked := v <> 0;
       {$IFDEF Windows}
@@ -4155,6 +4254,7 @@ begin
   ToggleLooping.ShortCut := CustomShortcuts[SCA_PlayToggleLoop];
   ToggleLoopingAll.ShortCut := CustomShortcuts[SCA_PlayToggleLoopAll];
   ToggleSamples.ShortCut := CustomShortcuts[SCA_PlayToggleSamples];
+  Record1.ShortCut := CustomShortcuts[SCA_PlayToggleRecord];
   Undo.ShortCut := CustomShortcuts[SCA_EditUndo];
   Redo.ShortCut := CustomShortcuts[SCA_EditRedo];
   EditCut1.ShortCut := CustomShortcuts[SCA_EditCut];
@@ -4177,6 +4277,7 @@ begin
 
   ToggleMidiKbd.ShortCut := CustomShortcuts[SCA_MidiToggle];
   ToggleMidiVol.ShortCut := CustomShortcuts[SCA_MidiVolume];
+  ToggleMidiRel.ShortCut := CustomShortcuts[SCA_MidiRelease];
 
   VolumeUp.ShortCut := CustomShortcuts[SCA_VolumeUp];
   VolumeDown.ShortCut := CustomShortcuts[SCA_VolumeDown];
@@ -5309,6 +5410,7 @@ begin
       TBPlayPatFrom.Visible := Value;
       TBPlayPat.Visible := Value;
       TBDivPlay.Visible := Value;
+      TBRecord.Visible := Value;
       TBLoop.Visible := Value;
       TBLoopAll.Visible := Value;
       TBToggleSams.Visible := Value;
