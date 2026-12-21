@@ -158,6 +158,7 @@ type
     TransposeUp5: TAction;
     TransposeDown3: TAction;
     TransposeUp3: TAction;
+    ToggleMidiRel: TAction;
     ToggleMidiVol: TAction;
     ToggleMidiKbd: TAction;
     ConvToWAVMenu: TMenuItem;
@@ -168,6 +169,7 @@ type
     TBDivMidi: TToolButton;
     TBMidiKbd: TToolButton;
     TBMidiV: TToolButton;
+    TBMidiR: TToolButton;
     TBChip: TToolButton;
     TBChans: TToolButton;
     VolumeUp: TAction;
@@ -395,6 +397,7 @@ type
     procedure TransposeUp3Execute(Sender: TObject);
     procedure TBMidiKbdClick(Sender: TObject);
     procedure ToggleMidiVolExecute(Sender: TObject);
+    procedure ToggleMidiRelExecute(Sender: TObject);
     procedure TransposeUp5Execute(Sender: TObject);
     procedure UpdateToggleMidiKbdHint;
     procedure ToggleMidiKbdExecute(Sender: TObject);
@@ -789,6 +792,11 @@ end;
 procedure TMainForm.ToggleMidiVolExecute(Sender: TObject);
 begin
   ToggleMidiVol.Checked := not ToggleMidiVol.Checked;
+end;
+
+procedure TMainForm.ToggleMidiRelExecute(Sender: TObject);
+begin
+  ToggleMidiRel.Checked := not ToggleMidiRel.Checked;
 end;
 
 procedure TMainForm.TBMidiKbdClick(Sender: TObject);
@@ -3640,6 +3648,7 @@ begin
       if s <> '' then
         SaveStr('MidiKbdName', s);
       SaveDW('MidiKbdVol', Ord(ToggleMidiVol.Checked));
+      SaveDW('MidiKbdRel', Ord(ToggleMidiRel.Checked));
       SaveStr('ModulesFolder', OpenDialogVTM.InitialDir);
       SaveStr('PatternsFolder', PatternsFolder);
       SaveStr('SamplesFolder', SamplesFolder);
@@ -3932,6 +3941,8 @@ begin
         MidiIn_DevName(s);
       if GetDW('MidiKbdVol', v) then
         ToggleMidiVol.Checked := v <> 0;
+      if GetDW('MidiKbdRel', v) then
+        ToggleMidiRel.Checked := v <> 0;
       if GetStr('ModulesFolder', s) then
         OpenDialogVTM.InitialDir := s;
       if GetStr('PatternsFolder', s) then
@@ -4180,6 +4191,7 @@ begin
 
   ToggleMidiKbd.ShortCut := CustomShortcuts[SCA_MidiToggle];
   ToggleMidiVol.ShortCut := CustomShortcuts[SCA_MidiVolume];
+  ToggleMidiRel.ShortCut := CustomShortcuts[SCA_MidiRelease];
 
   VolumeUp.ShortCut := CustomShortcuts[SCA_VolumeUp];
   VolumeDown.ShortCut := CustomShortcuts[SCA_VolumeDown];
