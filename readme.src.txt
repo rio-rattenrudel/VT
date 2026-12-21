@@ -1,6 +1,8 @@
 Vortex Tracker II source code
 
-Version v1.0 fix for Windows
+Version v1.1 for Windows
+(mod by rio rattenrudel)
+
 Author is Sergey Vladimirovich Bulba
 (c)2000-2026 S.V.Bulba
 

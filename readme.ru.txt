@@ -1,4 +1,6 @@
-Vortex Tracker II v1.0 fix
+Vortex Tracker II v1.1
+(mod by rio rattenrudel)
+
 (c)2000-2026 С.В.Бульба
 Автор Сергей Бульба
 E-mail: svbulba@gmail.com

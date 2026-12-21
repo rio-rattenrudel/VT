@@ -48,8 +48,8 @@ const
     ((1, 1), (3, 4), (1, 2), (1, 4), (3, 1), (5, 2), (2, 1), (3, 2));
 
   //Version related constants
-  VersionString = '1.0';
-  IsBeta = ' fix'; //' beta';
+  VersionString = '1.1';
+  IsBeta = ' (mod by rio rattenrudel)'; //' beta';
   BetaNumber = ''; //' 32';
 
   FullVersString: string = 'Vortex Tracker II v' + VersionString + IsBeta + BetaNumber;
