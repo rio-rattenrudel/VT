@@ -1488,3 +1488,33 @@ Vortex Tracker II v1.0 fix
    if the frequency were lowered to 750,000 Hz. Now, the permissible frequency
    range for the sound chip in the project is from 750,000 to 3,546,800 Hz; use
    it if you want to replicate Pator’s achievement.
+
+Vortex Tracker II v1.1 (mod by rio rattenrudel)
+
+12/21/2026:
+
+1. Fixed: 32-bit MIDI IN Device ID
+   Unreliable midiInGetID lookups on x86 builds have been replaced to ensure
+   accurate and consistent MIDI input device detection.
+2. Feature: Live Pattern Recording
+   Incoming MIDI notes can now be recorded directly into the active pattern
+   during playback using the currently selected sample from the Sample tab. To
+   preserve existing track instrumentation, the sample number is only inserted
+   automatically if no other sample is already set earlier in that channel. This
+   mode is accessible via a new REC toolbar button, a menu entry, or the default
+   Ctrl+Space shortcut, and highlights the current pattern line in red while
+   active. To prevent audio crackling when toggling recording, the new
+   SessionLowLatencyActive state keeps the audio engine locked in low-latency
+   mode (configured via LowLatencyBufferCount=3 and LowLatencyBufferLen_ms=20)
+   once recording has been enabled during a session.
+3. Feature: Clear Track/Channel Column
+   A new configurable hotkey has been added to the pattern tracks editor,
+   allowing you to quickly clear an entire track or channel column at once.
+4. Feature: Record MIDI Note-Off as R--
+   With the new toolbar toggle (R), incoming MIDI Note-Off events can now be
+   recorded directly as R-- (note release) commands in the pattern.
+5. Fixed: Restore WaveOut Volume After AYMID Usage
+   On startup, the tracker now automatically restores the Windows WaveOut output
+   volume if the shared configuration indicates that AYMID hardware output mode
+   was previously active, preventing silent playback when switching back to
+   standard soundcard output.
