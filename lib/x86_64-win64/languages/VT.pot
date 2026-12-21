@@ -906,6 +906,10 @@ msgstr ""
 msgid "Menu Help->Manual"
 msgstr ""
 
+#: languages.mes_sca_midirelease
+msgid "Record MIDI NoteOff as R--"
+msgstr ""
+
 #: languages.mes_sca_miditoggle
 msgid "Switch/toggle MIDI keyboards"
 msgstr ""
@@ -1285,6 +1289,10 @@ msgctxt "languages.mes_sca_patterntrackbegin"
 msgid "Cursor track begin"
 msgstr ""
 
+#: languages.mes_sca_patterntrackclearcolumn
+msgid "Clear track/channel column"
+msgstr ""
+
 #: languages.mes_sca_patterntrackclearline
 msgid "Clear track line"
 msgstr ""
@@ -1388,6 +1396,10 @@ msgstr ""
 
 #: languages.mes_sca_playtoggleloopall
 msgid "Menu Play->Toggle looping all"
+msgstr ""
+
+#: languages.mes_sca_playtogglerecord
+msgid "Menu Play->Toggle live recording"
 msgstr ""
 
 #: languages.mes_sca_playtogglesamples

@@ -905,6 +905,10 @@ msgstr "Меню Помощь->Краткое руководство"
 msgid "Menu Help->Manual"
 msgstr "Меню Помощь->Руководство"
 
+#: languages.mes_sca_midirelease
+msgid "Record MIDI NoteOff as R--"
+msgstr "Записать MIDI-команду NoteOff как R--"
+
 #: languages.mes_sca_miditoggle
 msgid "Switch/toggle MIDI keyboards"
 msgstr "Включение/перебор MIDI-клавиатур"
@@ -1284,6 +1288,10 @@ msgctxt "languages.mes_sca_patterntrackbegin"
 msgid "Cursor track begin"
 msgstr "Курсор в начало трека"
 
+#: languages.mes_sca_patterntrackclearcolumn
+msgid "Clear track/channel column"
+msgstr "Очистить столбец Трек/канал"
+
 #: languages.mes_sca_patterntrackclearline
 msgid "Clear track line"
 msgstr "Очистить строку трека"
@@ -1388,6 +1396,10 @@ msgstr "Меню Проигрывание->Включить зацикливан
 #: languages.mes_sca_playtoggleloopall
 msgid "Menu Play->Toggle looping all"
 msgstr "Меню Проигрывание->Включить зацикливание окон"
+
+#: languages.mes_sca_playtogglerecord
+msgid "Menu Play->Toggle live recording"
+msgstr "Меню Проигрывание->включить запись в реальном времени"
 
 #: languages.mes_sca_playtogglesamples
 msgid "Menu Play->Toggle samples"
