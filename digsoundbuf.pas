@@ -540,8 +540,8 @@ var
 begin
   if LowLatencyPlayback then
    begin
-    UseBufNum := 3;
-    UseBufLen := 20;
+    UseBufNum := LowLatencyBufferCount;
+    UseBufLen := LowLatencyBufferLen_ms;
    end
   else
    begin

@@ -3082,6 +3082,7 @@ function TChildForm.GetLiveRecordTarget(BaseLine: integer;
 var
   idx, d, dc, len, PlayerLine, ElapsedTicks, AudibleTickInLine,
   TargetPos, NextPos: integer;
+  LatencySec: double;
 begin
   Result := False;
   TargetPat := PatNum;
@@ -3115,11 +3116,18 @@ begin
     digsoundloop_release(False);
   end;
 
-  // sub-line tick progress (0 .. d-1)
-  ElapsedTicks := d - dc;
-  AudibleTickInLine := ElapsedTicks mod d;
+  // dynamic audio buffer latency in seconds (matches digsoundthread_start & SetPlaybackBufferLength)
+  if LowLatencyPlayback then
+    LatencySec := (LowLatencyBufferCount * LowLatencyBufferLen_ms) / 1000.0
+  else
+    LatencySec := (NumberOfBuffers * BufLen_ms) / 1000.0;
 
-  // quantize to nearest line based on sub-line tick progress
+  // sub-line tick progress (0 .. d-1) minus audio buffer offset
+  // so notes played slightly after the beat stay on the intended line
+  ElapsedTicks := (d - dc) - Round(LatencySec * (VTOptions.Interrupt_Freq / 1000.0));
+  AudibleTickInLine := ((ElapsedTicks mod d) + d) mod d;
+
+  // quantize to nearest line based on adjusted sub-line tick progress
   TargetLine := Tracks.ShownFrom;
   if (d > 1) and (AudibleTickInLine >= d div 2) then
     Inc(TargetLine);

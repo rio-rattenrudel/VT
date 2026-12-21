@@ -21,6 +21,8 @@ type
 const
   digsoundDeviceDef = 0;
   digsoundDeviceNameDef = 'Wave Mapper';
+  LowLatencyBufferCount = 3;
+  LowLatencyBufferLen_ms = 20;
 
 var
   digsoundDevice: integer = digsoundDeviceDef;
@@ -190,8 +192,8 @@ begin
     Exit;
   if LowLatencyPlayback then
    begin
-    UseBufNum := 3;
-    UseBufLen := 20;
+    UseBufNum := LowLatencyBufferCount;
+    UseBufLen := LowLatencyBufferLen_ms;
    end
   else
    begin

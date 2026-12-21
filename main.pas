@@ -649,6 +649,7 @@ const
 
 var
   win_x, win_y, win_o: integer; //windows position and offset for cascade sorting
+  SessionLowLatencyActive: boolean = False;
 
 function SwapW(a: word): word; //inline
 begin
@@ -3024,12 +3025,64 @@ begin
 end;
 
 procedure TMainForm.Record1Execute(Sender: TObject);
+var
+  SavedMode: TPlayModes;
+  SavedPos, SavedPat, SavedLine: integer;
+  CW: TChildForm;
 begin
   Record1.Checked := not Record1.Checked;
   LowLatencyPlayback := Record1.Checked;
 
   if not digsoundthread_active then
+   begin
     SetPlaybackBufferLength;
+    SessionLowLatencyActive := LowLatencyPlayback;
+   end
+  else if Record1.Checked and not SessionLowLatencyActive and
+    ((NumberOfBuffers * BufLen_ms) > 60) and
+    IsPlaying and (PlayMode in [PMPlayModule, PMPlayPattern]) and
+    (PlaybackWindow[0] <> nil) then
+   begin
+    // switch running playback session ONCE to low-latency buffers
+    SavedMode := PlayMode;
+    CW := PlaybackWindow[0];
+    SavedPos := CW.PositionNumber;
+    SavedPat := CW.PatNum;
+    SavedLine := CW.Tracks.ShownFrom;
+
+    VisTimer.Enabled := False;
+    digsoundthread_stop;
+    SetPlaybackBufferLength;
+    SessionLowLatencyActive := True;
+
+    PlayMode := SavedMode;
+    if SavedMode = PMPlayModule then
+     begin
+      CW.ShowPosition(SavedPos);
+      CW.ChangePattern(SavedPat, SavedLine);
+      CW.RerollToLine;
+     end
+    else
+     begin
+      with PlaybackBufferMaker.Players[0]^ do
+       begin
+        Module_SetDelay;
+        CurrentPosition := -1;
+        Module_SetPattern(SavedPat);
+       end;
+      PlaybackBufferMaker.InitForAllTypes;
+      if SavedLine > 0 then
+       begin
+        CW.ChangePattern(SavedPat, SavedLine);
+        CW.RerollToLine;
+       end;
+     end;
+
+    if digsoundthread_start2(True) then
+      VisTimer.Enabled := True
+    else
+      RestoreControls;
+   end;
 
   if IsPlaying and (PlayMode <> PMPlayLine) then
    begin
@@ -3364,7 +3417,10 @@ begin
   FreePlayers;
 
   if not digsoundthread_active then
+   begin
     SetPlaybackBufferLength;
+    SessionLowLatencyActive := LowLatencyPlayback;
+   end;
 end;
 
 procedure TMainForm.SetChannelsAllocation(CA: integer);
