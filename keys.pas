@@ -34,7 +34,7 @@ type
     SCA_PlayStop, SCA_PlayPlay, SCA_PlayFromStart,
     SCA_PlayPattern, SCA_PlayPatternFromStart,
     SCA_PlayToggleLoop, SCA_PlayToggleLoopAll,
-    SCA_PlayToggleSamples,
+    SCA_PlayToggleSamples, SCA_PlayToggleRecord,
     //Edit menu actions
     SCA_EditUndo, SCA_EditRedo, SCA_EditCut, SCA_EditCopy, SCA_EditPaste,
     SCA_EditTracksManager, SCA_EditGlobalTransposition,
@@ -191,7 +191,7 @@ const
     Mes_SCA_PlayStop, Mes_SCA_PlayPlay, Mes_SCA_PlayFromStart,
     Mes_SCA_PlayPattern, Mes_SCA_PlayPatternFromStart,
     Mes_SCA_PlayToggleLoop, Mes_SCA_PlayToggleLoopAll,
-    Mes_SCA_PlayToggleSamples,
+    Mes_SCA_PlayToggleSamples, Mes_SCA_PlayToggleRecord,
     Mes_SCA_EditUndo, Mes_SCA_EditRedo, Mes_SCA_EditCut, Mes_SCA_EditCopy,
     Mes_SCA_EditPaste,
     Mes_SCA_EditTracksManager, Mes_SCA_EditGlobalTransposition,
@@ -311,6 +311,7 @@ const
     VK_L or scCtrl, //SCA_PlayToggleLoop
     VK_L or scCtrl or scAlt, //SCA_PlayToggleLoopAll
     VK_M or scCtrl, //SCA_PlayToggleSamples
+    VK_SPACE or scCtrl, //SCA_PlayToggleRecord
     VK_BACK or scAlt, //SCA_EditUndo
     VK_RETURN or scAlt, //SCA_EditRedo
     VK_X or scCtrl, //SCA_EditCut

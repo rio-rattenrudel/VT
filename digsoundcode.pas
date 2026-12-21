@@ -31,6 +31,7 @@ var
 
   //moved from WaveOutAPI
   IsPlaying: boolean = False;
+  LowLatencyPlayback: boolean = False;
   NumberOfBuffers, BufLen_ms: integer; //todo загнать в options
 
 procedure digsoundthread_start;
@@ -182,12 +183,24 @@ begin
 end;
 
 procedure digsoundthread_start;
+var
+  UseBufNum, UseBufLen: integer;
 begin
   if digsoundthread_active then
     Exit;
+  if LowLatencyPlayback then
+   begin
+    UseBufNum := 3;
+    UseBufLen := 20;
+   end
+  else
+   begin
+    UseBufNum := NumberOfBuffers;
+    UseBufLen := BufLen_ms;
+   end;
   with VTOptions do
     DSCheck(digsound_open(digsoundDevice, NumberOfChannels, SampleRate,
-      SampleBit, NumberOfBuffers, BufLen_ms, True));
+      SampleBit, UseBufNum, UseBufLen, True));
    //todo может загнать всё это в thread?
    try
      try

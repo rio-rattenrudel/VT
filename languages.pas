@@ -245,6 +245,7 @@ resourcestring
   Mes_SCA_PlayToggleLoop = 'Menu Play->Toggle looping';
   Mes_SCA_PlayToggleLoopAll = 'Menu Play->Toggle looping all';
   Mes_SCA_PlayToggleSamples = 'Menu Play->Toggle samples';
+  Mes_SCA_PlayToggleRecord = 'Menu Play->Toggle live recording';
   Mes_SCA_EditUndo = 'Menu Edit->Undo';
   Mes_SCA_EditRedo = 'Menu Edit->Redo';
   Mes_SCA_EditCut = 'Menu Edit->Cut';

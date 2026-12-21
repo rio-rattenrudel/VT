@@ -535,11 +535,24 @@ begin
 end;
 
 procedure SetPlaybackBufferLength;
+var
+  UseBufNum, UseBufLen: integer;
 begin
+  if LowLatencyPlayback then
+   begin
+    UseBufNum := 3;
+    UseBufLen := 20;
+   end
+  else
+   begin
+    UseBufNum := NumberOfBuffers;
+    UseBufLen := BufLen_ms;
+   end;
+
   with PlaybackBufferMaker do
    begin
-    BufferLengthMax := BufLen_ms * VTOptions.SampleRate div 1000;
-    VisPosMax := round(BufferLengthMax * NumberOfBuffers / VisTicksStep) + 1;
+    BufferLengthMax := UseBufLen * VTOptions.SampleRate div 1000;
+    VisPosMax := round(BufferLengthMax * UseBufNum / VisTicksStep) + 1;
     VisTicksMax := VisTicksStep * VisPosMax;
     SetLength(VisParams, VisPosMax);
    end;

@@ -271,6 +271,9 @@ type
     AddPositions: TAction;
     DeletePositions: TAction;
     TBLoop: TToolButton;
+    TBRecord: TToolButton;
+    Record1: TAction;
+    Record2: TMenuItem;
     ToggleLooping: TAction;
     Togglelooping1: TMenuItem;
     N3: TMenuItem;
@@ -460,6 +463,7 @@ type
     procedure CheckValidPositionsSelected(Sender: TObject);
     //action update for delete/change
     procedure DeletePositionsExecute(Sender: TObject);
+    procedure Record1Execute(Sender: TObject);
     procedure ToggleLoopingExecute(Sender: TObject);
     procedure AddFileName(FN: string);
     procedure OpenRecent(n: integer);
@@ -3019,6 +3023,28 @@ begin
     (ActiveChild.VTMP^.Positions.Length > ActiveChild.SGPositions.Col);
 end;
 
+procedure TMainForm.Record1Execute(Sender: TObject);
+begin
+  Record1.Checked := not Record1.Checked;
+  LowLatencyPlayback := Record1.Checked;
+
+  if not digsoundthread_active then
+    SetPlaybackBufferLength;
+
+  if IsPlaying and (PlayMode <> PMPlayLine) then
+   begin
+    if PlaybackWindow[0] <> nil then
+     begin
+      PlaybackWindow[0].Tracks.Enabled := Record1.Checked;
+      if Record1.Checked and PlaybackWindow[0].Tracks.CanFocus then
+        PlaybackWindow[0].Tracks.SetFocus;
+     end;
+    if (Length(PlaybackBufferMaker.Players) > 1) and (PlaybackWindow[1] <> nil) then
+      PlaybackWindow[1].Tracks.Enabled := Record1.Checked;
+   end;
+  InvalidateChildTracks;
+end;
+
 procedure TMainForm.ToggleLoopingExecute(Sender: TObject);
 begin
   LoopAllowed := not LoopAllowed;
@@ -3314,6 +3340,9 @@ begin
     for i := 0 to NumberOfSoundChips - 1 do
       PlaybackWindow[i].VTMP^.NewPlayer(Players[i]);
    end;
+
+  if Record1.Checked and (ActiveChild <> nil) and ActiveChild.Tracks.CanFocus then
+    ActiveChild.Tracks.SetFocus;
 end;
 
 procedure TMainForm.RestoreControls;
@@ -3333,6 +3362,9 @@ begin
       SBTS.Enabled := True;
      end;
   FreePlayers;
+
+  if not digsoundthread_active then
+    SetPlaybackBufferLength;
 end;
 
 procedure TMainForm.SetChannelsAllocation(CA: integer);
@@ -4069,6 +4101,7 @@ begin
   ToggleLooping.ShortCut := CustomShortcuts[SCA_PlayToggleLoop];
   ToggleLoopingAll.ShortCut := CustomShortcuts[SCA_PlayToggleLoopAll];
   ToggleSamples.ShortCut := CustomShortcuts[SCA_PlayToggleSamples];
+  Record1.ShortCut := CustomShortcuts[SCA_PlayToggleRecord];
   Undo.ShortCut := CustomShortcuts[SCA_EditUndo];
   Redo.ShortCut := CustomShortcuts[SCA_EditRedo];
   EditCut1.ShortCut := CustomShortcuts[SCA_EditCut];
@@ -5223,6 +5256,7 @@ begin
       TBPlayPatFrom.Visible := Value;
       TBPlayPat.Visible := Value;
       TBDivPlay.Visible := Value;
+      TBRecord.Visible := Value;
       TBLoop.Visible := Value;
       TBLoopAll.Visible := Value;
       TBToggleSams.Visible := Value;
