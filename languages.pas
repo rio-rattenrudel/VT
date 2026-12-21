@@ -368,6 +368,7 @@ resourcestring
   Mes_SCA_PatternTrackDeleteLine = 'Delete track line';
   Mes_SCA_PatternClearLine = 'Clear pattern line';
   Mes_SCA_PatternTrackClearLine = 'Clear track line';
+  Mes_SCA_PatternTrackClearColumn = 'Clear track/channel column';
   Mes_SCA_PatternSelectionClear = 'Clear selection';
   Mes_SCA_PatternSelectAll = 'Select all';
   Mes_SCA_PatternSelectAll2 = 'Select all alternative';

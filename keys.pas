@@ -116,7 +116,7 @@ type
     //Insert/delete/clear/select
     SCA_PatternInsertLine, SCA_PatternTrackInsertLine,
     SCA_PatternDeleteLine, SCA_PatternDeleteLine2, SCA_PatternTrackDeleteLine,
-    SCA_PatternClearLine, SCA_PatternTrackClearLine,
+    SCA_PatternClearLine, SCA_PatternTrackClearLine, SCA_PatternTrackClearColumn,
     SCA_PatternSelectionClear, SCA_PatternSelectAll, SCA_PatternSelectAll2,
     //Autostep backward
     SCA_PatternStepBack,
@@ -250,7 +250,7 @@ const
     Mes_SCA_PatternPack,
     Mes_SCA_PatternInsertLine, Mes_SCA_PatternTrackInsertLine,
     Mes_SCA_PatternDeleteLine, Mes_SCA_PatternDeleteLine2, Mes_SCA_PatternTrackDeleteLine,
-    Mes_SCA_PatternClearLine, Mes_SCA_PatternTrackClearLine,
+    Mes_SCA_PatternClearLine, Mes_SCA_PatternTrackClearLine, Mes_SCA_PatternTrackClearColumn,
     Mes_SCA_PatternSelectionClear, Mes_SCA_PatternSelectAll, Mes_SCA_PatternSelectAll2,
     Mes_SCA_PatternStepBack,
     Mes_SCA_PatternPlayTillUp,
@@ -439,6 +439,7 @@ const
     VK_Y or scCtrl, //SCA_PatternDeleteLine2
     VK_BACK, //SCA_PatternTrackDeleteLine
     VK_DELETE or scCtrl, //SCA_PatternClearLine
+    VK_DELETE or scCtrl or scShift, //SCA_PatternTrackClearColumn
     0, //SCA_PatternTrackClearLine
     VK_DELETE, //SCA_PatternSelectionClear
     VK_A or scCtrl, //SCA_PatternSelectAll

@@ -3982,6 +3982,36 @@ type
     Key := 0;
   end;
 
+  procedure DoClearColumn;
+  var
+    j, c, PLen: integer;
+    E, N: boolean;
+    T: TA3;
+  begin
+    if Tracks.ShownPattern <> nil then
+     begin
+      PLen := Tracks.ShownPattern^.Length;
+      SongChanged := True;
+      AddUndo(CAPatternClearSelection,{%H-}PtrInt(Tracks.ShownPattern), 0, auAutoIdxs);
+      GetColsToEdit(E, N, T, False);
+      for j := 0 to PLen - 1 do
+       begin
+        if E then
+          Tracks.ShownPattern^.Items[j].Envelope := 0;
+        if N then
+          Tracks.ShownPattern^.Items[j].Noise := 0;
+        for c := 0 to 2 do
+          if T[c] then
+            Tracks.ShownPattern^.Items[j].Channel[c] := EmptyChannelLine;
+       end;
+      ToglSams.CheckUsedSamples;
+      CalcTotLen;
+      ShowStat;
+      Tracks.Invalidate;
+     end;
+    Key := 0;
+  end;
+
 var
   i: integer;
   Act: TShortcutActions;
@@ -4078,6 +4108,8 @@ begin
        end;
       SCA_PatternTrackClearLine:
         DoClearLine(False);
+      SCA_PatternTrackClearColumn:
+        DoClearColumn;
       SCA_PatternClearLine:
         DoClearLine(True);
       SCA_PatternJumpToPosList:
