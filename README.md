@@ -37,6 +37,10 @@ This modified version is based on **Vortex Tracker II v1.0 (fix)** by Sergey Bul
 5. **Fixed: Restore WaveOut Volume After AYMID Usage**
    - Automatically restores the Windows WaveOut volume on startup if the shared configuration indicates that AYMID hardware output mode was previously active.
 
+## AYMID Support
+
+Contains the AYMID console + protocol for transferring song data in real time via midi 1.0, which is supported, for example, by Twisted Electrons' AY3 hardware device from version 4 onwards.
+
 ## History
 
 The Vortex Tracker II idea is based on the Vortex Tracker. I and Roman
