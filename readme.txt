@@ -1,4 +1,6 @@
-Vortex Tracker II v1.0 fix
+Vortex Tracker II v1.1
+(mod by rio rattenrudel)
+
 (c)2000-2026 S.V.Bulba
 Author Sergey Bulba
 E-mail: svbulba@gmail.com
@@ -232,7 +234,10 @@ viewing/editing the corresponding sample/ornament.
 
 5.4. Ctrl+Delete - clear pattern line values.
 
-5.5. Numpad / - Shrink pattern command: delete each 2nd pattern line with moving
+5.5. Ctrl+Shift+Delete - clear current track/channel column values (if
+unassigned in an existing configuration, it can be defined in Options -> Keys).
+
+5.6. Numpad / - Shrink pattern command: delete each 2nd pattern line with moving
 and decreasing pattern size.
 
 6. Inserting empty lines
@@ -333,7 +338,13 @@ this menu:
 1.7. Ctrl+Alt+L - loop playing among all opened modules on/off. If only one
 module is opened or pattern is playing, it works as usual loop.
 
-1.8. The rotation of the mouse wheel adjusts the volume (it works if the mouse
+1.8. Ctrl+Space - toggle live pattern recording mode on/off (also available via
+the REC toolbar button). While active, the current pattern line is highlighted
+in red and incoming notes are recorded directly during playback using the
+selected sample (automatically inserted if no sample is set earlier in that
+channel).
+
+1.9. The rotation of the mouse wheel adjusts the volume (it works if the mouse
 cursor is not pointed at controls that also respond to this rotation).
 
 2. Sound chip emulation
@@ -656,6 +667,10 @@ the main window when the cursor hovers over this button.
 The V button is designed to control the volume inputting from the MIDI keyboard:
 if it is in pushed state, the pressing key velocity will be converted to values
 from 1 to F of the volume column of the track or test line.
+
+The R button controls recording of MIDI Note-Off events: if it is in pushed
+state, releasing a key on the MIDI keyboard records a sound off command (R--) in
+the pattern.
 
 The current MIDI configuration (including the device name) is saved to the
 configuration file when the application is closed.
@@ -1230,3 +1245,4 @@ somewhere in your projects, where you include all or part of the sources and
 Sergey Bulba
 
 24 of August 2002 - 26 of August 2026
+v1.1 modifications by rio rattenrudel (21 of December 2026)
