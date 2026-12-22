@@ -3213,7 +3213,7 @@ procedure TChildForm.TracksKeyDown(Sender: TObject; var Key: word; Shift: TShift
   procedure DoNoteKey;
   var
     IsLiveRec, TriggerNow: boolean;
-    TargetPat, Note, Volu, i, c, ChangesStart: integer;
+    TargetPat, ln, PrevSam, Note, Volu, i, c, ChangesStart: integer;
     e: word;
   begin
     if Key and $8000 <> 0 then //MIDI key flag
@@ -3300,9 +3300,21 @@ procedure TChildForm.TracksKeyDown(Sender: TObject; var Key: word; Shift: TShift
           Tracks.LastMidiRecChan := c;
          end;
 
-        // REC mode sets the selected sample (SamNum)
+        // REC mode sets SamNum only if no sample is set earlier in this channel
         if (Note >= 0) and (SamNum > 0) and IsLiveRec and MainForm.Record1.Checked then
-          ChangeTracks(TargetPat, i, c, MainForm.ChanAlloc[c] * 14 + 12, SamNum, False, False);
+         begin
+          PrevSam := 0;
+          for ln := i - 1 downto 0 do
+           begin
+            if VTMP^.Patterns[TargetPat]^.Items[ln].Channel[c].Sample <> 0 then
+             begin
+              PrevSam := VTMP^.Patterns[TargetPat]^.Items[ln].Channel[c].Sample;
+              Break;
+             end;
+           end;
+          if PrevSam = 0 then
+            ChangeTracks(TargetPat, i, c, MainForm.ChanAlloc[c] * 14 + 12, SamNum, False, False);
+         end;
 
         if (Volu <> 0) and MainForm.TBMidiV.Down then //use volume from midi
           if not (SBAutoPars.Down and SBAutoVol.Down) then

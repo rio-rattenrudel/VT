@@ -17,7 +17,7 @@ interface
 uses
   LCLIntf, LCLType, lazutf8, LMessages, LCLProc, LCLTranslator,
   {$IFDEF Windows}
-  Windows,
+  Windows, MMSystem,
   {$ENDIF Windows}
   SysUtils, Classes, Graphics, Forms, Controls, Menus,
   StdCtrls, Dialogs, Buttons, Messages, ExtCtrls, ComCtrls,
@@ -50,8 +50,8 @@ const
     ((1, 1), (3, 4), (1, 2), (1, 4), (3, 1), (5, 2), (2, 1), (3, 2));
 
   //Version related constants
-  VersionString = '1.0';
-  IsBeta = ' fix'; //' beta';
+  VersionString = '1.1';
+  IsBeta = ' (mod by rio rattenrudel)'; //' beta';
   BetaNumber = ''; //' 32';
 
   FullVersString: string = 'Vortex Tracker II v' + VersionString + IsBeta + BetaNumber;
@@ -2382,6 +2382,15 @@ begin
 
   //need to translate clicks to frames SetFocus
   Application.AddOnUserInputHandler(@MouseHook);
+
+  {$IFDEF Windows}
+  if OptionsInit(False) then
+   begin
+    if OptionsRead('UseAYMIDHardware', Path) and (Path = '1') then
+      waveOutSetVolume(UINT(digsoundDevice - 1), $FFFFFFFF);
+    OptionsDone;
+   end;
+  {$ENDIF Windows}
 end;
 
 procedure TMainForm.RedrawPlWindow(PW: TChildForm; ps, pat, line: integer);
